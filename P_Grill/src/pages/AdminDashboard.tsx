@@ -71,7 +71,7 @@ function AdminDashboard() {
       }
     }
 
-    obtenerSolicitudes()
+    void obtenerSolicitudes()
   }, [])
 
   const seleccionarSolicitud = async (id: string) => {
@@ -299,7 +299,7 @@ function AdminDashboard() {
         throw new Error('No se pudo cerrar la sesión.')
       }
 
-      navigate('/admin/login', { replace: true })
+      void navigate('/admin/login', { replace: true })
     } catch (error) {
       console.error('Error al cerrar la sesión:', error)
       setErrorSesion('No fue posible cerrar la sesión. Intenta nuevamente.')

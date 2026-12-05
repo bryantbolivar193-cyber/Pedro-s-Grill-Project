@@ -38,6 +38,11 @@ interface SolicitudContratoPayload {
   observaciones?: string
 }
 
+function getFormString(formData: FormData, name: string): string {
+  const value = formData.get(name)
+  return typeof value === "string" ? value : ""
+}
+
 const tiposAlimentacion: { value: TipoAlimentacion; label: string }[] = [
   { value: "desayuno", label: "Desayuno" },
   { value: "almuerzo", label: "Almuerzo" },
@@ -65,7 +70,7 @@ const QuoteForm = () => {
     const formData = new FormData(form)
     const tipoAlimentacion = formData
       .getAll("tipoAlimentacion")
-      .map(String) as TipoAlimentacion[]
+      .filter((value): value is string => typeof value === "string") as TipoAlimentacion[]
 
     if (tipoAlimentacion.length === 0) {
       const firstOption = form.querySelector<HTMLInputElement>(
@@ -80,12 +85,15 @@ const QuoteForm = () => {
       .querySelector<HTMLInputElement>('input[name="tipoAlimentacion"]')
       ?.setCustomValidity("")
 
-    const frecuenciaServicio = String(
-      formData.get("frecuenciaServicio") ?? "",
+    const frecuenciaServicio = getFormString(
+      formData,
+      "frecuenciaServicio",
     ) as FrecuenciaServicio
-    const cantidadEmpleados = Number(formData.get("cantidadEmpleados"))
-    const fechaServicio = String(formData.get("fechaServicio") ?? "")
-    const detalles = String(formData.get("observaciones") ?? "").trim()
+    const cantidadEmpleados = Number(
+      getFormString(formData, "cantidadEmpleados"),
+    )
+    const fechaServicio = getFormString(formData, "fechaServicio")
+    const detalles = getFormString(formData, "observaciones").trim()
     const observaciones = [
       detalles,
       fechaServicio ? `Fecha estimada del servicio: ${fechaServicio}` : "",
@@ -94,10 +102,10 @@ const QuoteForm = () => {
       .join("\n")
 
     const payload: SolicitudContratoPayload = {
-      nombreEmpresa: String(formData.get("nombreEmpresa") ?? "").trim(),
-      nombreContacto: String(formData.get("nombreContacto") ?? "").trim(),
-      correoEmpresa: String(formData.get("correoEmpresa") ?? "").trim(),
-      telefonoContacto: String(formData.get("telefonoContacto") ?? "").trim(),
+      nombreEmpresa: getFormString(formData, "nombreEmpresa").trim(),
+      nombreContacto: getFormString(formData, "nombreContacto").trim(),
+      correoEmpresa: getFormString(formData, "correoEmpresa").trim(),
+      telefonoContacto: getFormString(formData, "telefonoContacto").trim(),
       cantidadEmpleados,
       tipoAlimentacion,
       frecuenciaServicio,

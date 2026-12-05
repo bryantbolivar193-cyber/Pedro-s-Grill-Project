@@ -23,6 +23,11 @@ interface LoginResponse {
   }
 }
 
+function getFormString(formData: FormData, name: string): string {
+  const value = formData.get(name)
+  return typeof value === 'string' ? value : ''
+}
+
 function AdminLoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -42,13 +47,8 @@ function AdminLoginForm() {
 
     const formData = new FormData(event.currentTarget)
 
-    const identificador = String(
-      formData.get('identificador') ?? ''
-    ).trim()
-
-    const password = String(
-      formData.get('password') ?? ''
-    )
+    const identificador = getFormString(formData, 'identificador').trim()
+    const password = getFormString(formData, 'password')
 
     try {
       const response = await fetch(apiUrl('/api/auth/login'), {
@@ -76,7 +76,7 @@ function AdminLoginForm() {
         resultado.message || 'Inicio de sesión exitoso.'
       )
 
-      navigate('/admin', { replace: true })
+      void navigate('/admin', { replace: true })
 
     } catch (error) {
       console.error('Error al iniciar sesión:', error)

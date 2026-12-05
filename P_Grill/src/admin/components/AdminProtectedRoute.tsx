@@ -26,7 +26,7 @@ function AdminProtectedRoute() {
       }
     }
 
-    verificarSesion()
+    void verificarSesion()
   }, [])
 
   if (autenticado === null) {
