@@ -1,0 +1,343 @@
+AUDITORIA DE CAMBIOS REALIZADOS EN PEDRO'S GRILL
+Fecha de preparacion: 1 de diciembre de 2026
+
+UBICACION Y ALCANCE
+Este informe esta guardado en la raiz del proyecto, fuera de las carpetas
+"backend" y "P_Grill".
+
+Resume los cambios de codigo, configuracion y base de datos registrados en el
+historial disponible de este proyecto. La carpeta no es un repositorio Git, por
+lo que no fue posible comparar cada cambio con un commit inicial. El informe
+describe el trabajo realizado, no una auditoria linea por linea de todo el
+codigo original. No incluye valores secretos de archivos .env, credenciales,
+tokens ni hashes de contrasenas.
+
+RESUMEN DE LA APLICACION
+- P_Grill contiene el frontend React, TypeScript y Vite.
+- backend contiene la API Express, TypeScript y PostgreSQL.
+- La aplicacion permite enviar solicitudes de servicio, administrarlas y
+  compartir enlaces para consultar su progreso.
+- Los enlaces de seguimiento usan tokens aleatorios; la base almacena su hash,
+  no el token original.
+
+El historial temprano del proyecto tambien registra trabajo de adaptacion del
+sitio publico a pantallas moviles, navegacion, hero/footer y organizacion de
+paginas. El codigo original completo no se audito linea por linea en esta
+tarea; los detalles por archivo que siguen se centran en los cambios registrados.
+
+P_Grill/src/components/header.tsx
+Se adapto como navegacion compartida y responsiva del sitio publico, incluyendo
+el menu para pantallas pequenas y enlaces a las secciones principales.
+
+P_Grill/src/components/hero.tsx
+Contiene la seccion principal de bienvenida con imagen, texto y accesos a
+servicios/cotizacion, adaptada a distintos tamanos de pantalla.
+
+P_Grill/src/components/footer.tsx
+Proporciona el pie de pagina compartido para las paginas publicas.
+
+1. SOLICITUDES PUBLICAS Y VALIDACION DE CONTRATOS
+
+P_Grill/src/components/quote_form.tsx
+Se ajusto porque el formulario tenia que coincidir con el contrato de datos que
+espera la API. Construye el payload de solicitud, valida campos, muestra los
+estados de envio/exito/error, evita envios repetidos mientras espera la
+respuesta y limpia el formulario solo cuando la API confirma el exito. La fecha
+estimada se agrega a observaciones porque el modelo no tiene un campo de fecha
+de servicio separado.
+
+P_Grill/src/pages/SolicitarCotizacion.tsx
+Separa la pagina de cotizacion de la logica del formulario. Compone la seccion
+visual, los beneficios y el formulario para que el manejo de envio permanezca
+en quote_form.tsx.
+
+P_Grill/src/components/quote_benefits.tsx
+Presenta los beneficios del servicio como componente separado para que la
+pagina de cotizacion no mezcle su contenido con la logica del formulario.
+
+backend/src/models/contrato.model.ts
+Define los tipos de la solicitud, los valores permitidos de alimentacion y
+frecuencia, y los estados de una solicitud. Mantiene el contrato tipado entre
+validacion, controlador y servicio.
+
+backend/src/controllers/contrato.controller.ts
+Valida las solicitudes antes de almacenarlas. Se ajustaron limites de correo,
+telefono y cantidad de empleados, y se rechazan valores de alimentacion
+duplicados o no admitidos para evitar datos incompatibles con PostgreSQL.
+
+backend/src/services/contrato.service.ts
+Contiene la operacion de persistencia de contratos. Se corrigio el nombre del
+campo observaciones para que coincida con el modelo y la columna de la base.
+
+backend/src/controllers/admin.controllers.ts
+Gestiona las operaciones administrativas sobre solicitudes, incluyendo
+consulta y cambio de estado. Se verifican los identificadores y las respuestas
+para conservar consistencia en la API.
+
+2. AUTENTICACION, ADMINISTRACION Y SEGURIDAD
+
+P_Grill/src/pages/AdminLogin.tsx
+Componente de pagina que organiza el acceso administrativo y presenta el
+formulario de inicio de sesion.
+
+P_Grill/src/admin/components/AdminLoginForm.tsx
+Formulario separado del contenedor de pagina. Recoge las credenciales,
+presenta errores y envia la peticion de acceso al backend.
+
+P_Grill/src/admin/components/AdminProtectedRoute.tsx
+Protege las rutas administrativas y evita mostrar el panel cuando no hay una
+sesion valida.
+
+backend/src/controllers/auth.controller.ts
+Implementa el flujo de inicio y cierre de sesion. Verifica las credenciales,
+emite la cookie de autenticacion cuando corresponde y devuelve respuestas
+controladas ante fallos.
+
+backend/src/config/jwt.ts
+Centraliza la configuracion y validacion relacionada con JWT para no duplicar
+la gestion de estos valores en controladores y middleware.
+
+backend/src/middleware/auth.middleware.ts
+Verifica la cookie/token de sesion en las rutas protegidas y rechaza peticiones
+sin autenticacion valida.
+
+backend/src/routes/auth.routes.ts
+Registra las rutas de autenticacion, separandolas de las rutas de solicitudes.
+
+backend/src/security/login-rate-limit.ts
+Limita intentos fallidos de inicio de sesion por IP e identificador para
+dificultar intentos automatizados y permite limpiar el contador tras un acceso
+correcto.
+
+backend/src/security/safe-error.ts
+Filtra detalles tecnicos de errores antes de registrarlos o devolverlos, para
+reducir la posibilidad de exponer datos internos.
+
+backend/tests/security.test.ts
+Prueba el limite de intentos de login, el bloqueo y el reinicio despues de un
+login correcto, ademas del aislamiento entre identificadores.
+
+P_Grill/src/pages/AdminDashboard.tsx
+Coordina el panel: carga solicitudes, abre el detalle, actualiza el estado,
+maneja tema claro/oscuro, cierre de sesion y las acciones para compartir y
+revocar enlaces de seguimiento. Incluye proteccion frente a respuestas tardias
+de peticiones anteriores.
+
+P_Grill/src/admin/types.ts
+Define el tipo de solicitud que utiliza el panel y la lista de estados con sus
+etiquetas visibles.
+
+P_Grill/src/admin/components/AdminDashboardHeader.tsx
+Encabezado del panel administrativo; separa controles de tema y cierre de
+sesion de la logica principal del dashboard.
+
+P_Grill/src/admin/components/AdminRequestSummary.tsx
+Muestra resumenes y contadores de las solicitudes para una lectura rapida.
+
+P_Grill/src/admin/components/AdminRequestTable.tsx
+Presenta la lista de solicitudes y las acciones para seleccionar una y abrir
+su detalle.
+
+P_Grill/src/admin/components/AdminRequestDetails.tsx
+Muestra el detalle administrativo y permite cambiar el estado. Tambien contiene
+los controles para crear, compartir por WhatsApp y revocar el enlace publico.
+El enlace abre WhatsApp con un mensaje previamente redactado; la persona
+administradora aun debe confirmar el envio en WhatsApp.
+
+PEDRO'S GRILL Admin.url (en el Escritorio de Windows)
+Acceso directo de Windows para abrir directamente la pantalla de login
+administrativo en el entorno local. No es un ejecutable de escritorio ni un
+instalador.
+
+3. ESTRUCTURA DEL PANEL ADMINISTRATIVO
+AdminDashboard.tsx fue dividido para evitar concentrar la tabla, los resumenes,
+el encabezado y el detalle en un solo componente. Los componentes anteriores
+representan las responsabilidades extraidas. Esta separacion mejora la
+legibilidad y permite mantener cada parte sin alterar toda la pagina.
+
+4. CONFIGURACION DE DESARROLLO Y PRODUCCION
+
+P_Grill/src/config/api-url.ts
+Normaliza y valida la URL base de la API, incluyendo el formato y las reglas
+para origenes de produccion.
+
+P_Grill/src/config/api.ts
+Construye las URLs de las peticiones del frontend usando la configuracion
+central. Evita repetir el origen de la API por toda la aplicacion.
+
+P_Grill/vite.config.ts
+Configura Vite y verifica que exista una URL de API adecuada para una
+compilacion de produccion. Se permite same-origin cuando se configura "/".
+
+P_Grill/index.html
+Incluye la politica de referrer "no-referrer" para evitar que el token del
+enlace publico se filtre mediante cabeceras Referer a otros sitios.
+
+backend/src/config/runtime.ts
+Valida entorno, puerto y origenes CORS, usando valores locales predeterminados
+para desarrollo y reglas mas estrictas para produccion.
+
+backend/src/config/database.ts
+Configura el pool de conexiones PostgreSQL, valida opciones del pool y exige
+variables de conexion requeridas cuando se inicia en produccion.
+
+backend/src/server.ts
+Configura Express, CORS y Helmet, usa la configuracion de runtime y monta rutas
+de autenticacion, contratos, administracion, salud y seguimiento.
+
+backend/src/controllers/health.controller.ts
+Implementa verificaciones de disponibilidad del proceso y de preparacion del
+backend/base de datos.
+
+backend/src/routes/health.router.ts
+Expone las rutas de salud que utiliza la infraestructura para comprobar el
+servicio.
+
+P_Grill/.env.example y backend/.env.example
+Plantillas para documentar nombres de variables requeridas. No contienen
+credenciales reales y permiten configurar cada aplicacion por separado.
+
+.gitignore (raiz), P_Grill/.gitignore y backend/.gitignore
+Excluyen archivos de entorno, credenciales, dependencias, compilaciones y otros
+artefactos locales para reducir el riesgo de subirlos accidentalmente.
+
+backend/package.json
+Marca el paquete como privado y contiene comandos de desarrollo, compilacion,
+pruebas y administracion de migraciones.
+
+5. ESQUEMA, MIGRACIONES Y RESPALDOS
+
+backend/migrations/001_initial_schema.sql
+Migracion inicial que representa el esquema base auditado de administradores
+y solicitudes, incluyendo columnas, claves, restricciones e indices.
+
+backend/migrations/expected-schema.json
+Manifiesto para comparar la estructura actual de la base con el esquema base
+esperado. Se usa para verificar el baseline sin leer datos personales.
+
+backend/src/db/migration-utils.ts
+Funciones auxiliares para ordenar migraciones, comparar versiones, comprobar
+checksums y realizar operaciones transaccionales.
+
+backend/src/db/migrations.ts
+Ejecutor de migraciones. Registra versiones aplicadas, detecta cambios de
+checksum o secuencias invalidas y serializa operaciones de esquema.
+
+backend/tests/migration-utils.test.ts
+Prueba orden, deteccion de duplicados/cambios, rollback y comparacion del
+esquema.
+
+backend/scripts/backup.ps1
+Script de PowerShell para crear respaldos PostgreSQL mediante las herramientas
+de PostgreSQL y la configuracion de conexion del entorno.
+
+backend/scripts/restore.ps1
+Script de PowerShell para restaurar respaldos con validaciones de origen y
+destino para reducir errores operativos.
+
+backend/migrations/README.md
+Documenta el baseline, el uso del ejecutor, el respaldo/restauracion y el
+procedimiento para aplicar migraciones sin modificar una migracion ya aplicada.
+
+6. SEGUIMIENTO PUBLICO DE SOLICITUDES Y WHATSAPP
+
+backend/migrations/002_solicitud_tracking_links.sql
+Crea la tabla que asocia una solicitud con el hash SHA-256 del token, fecha de
+creacion, vencimiento y revocacion. El token no se cifra ni se guarda en claro.
+Cada solicitud mantiene un unico enlace vigente; crear otro reemplaza el anterior.
+
+backend/src/services/seguimiento.service.ts
+Genera tokens aleatorios, guarda su hash SHA-256, establece vencimiento de 30
+dias, rota o revoca enlaces y consulta los datos publicos autorizados.
+
+backend/src/controllers/seguimiento.controller.ts
+Valida UUID y formato del token, traduce resultados del servicio a respuestas
+HTTP y utiliza mensajes genericos cuando el token no es valido, vencio o fue
+revocado.
+
+backend/src/routes/seguimiento.routes.ts
+Registra el endpoint publico GET de consulta de seguimiento.
+
+backend/src/routes/admin.routes.ts
+Registra las operaciones administrativas para generar y revocar enlaces bajo
+el middleware de autenticacion existente.
+
+P_Grill/src/App.tsx
+Registra la ruta publica /seguimiento/:token y la integra con el enrutador de
+React.
+
+P_Grill/src/pages/SeguimientoSolicitud.tsx
+Coordina la carga inicial y la actualizacion manual del estado, controla los
+errores y estados de carga y compone los componentes de la pagina publica.
+
+P_Grill/src/seguimiento/seguimiento.types.ts
+Define los tipos de los datos publicos y los distintos estados de consulta.
+
+P_Grill/src/seguimiento/seguimiento.api.ts
+Consulta el endpoint publico y valida la forma de la respuesta antes de
+entregarla a la interfaz.
+
+P_Grill/src/seguimiento/seguimiento.utils.ts
+Centraliza etiquetas de estados, alimentacion, frecuencia, etapas de progreso
+y formato de fechas.
+
+P_Grill/src/seguimiento/components/SeguimientoEncabezado.tsx
+Contiene la navegacion superior y el banner visual de la pagina.
+
+P_Grill/src/seguimiento/components/SeguimientoResumen.tsx
+Muestra referencia, fecha, estado actual y el boton para volver a consultar el
+estado desde el servidor.
+
+P_Grill/src/seguimiento/components/SeguimientoProgreso.tsx
+Representa las etapas de la solicitud y distingue etapas completadas, actual,
+pendientes y rechazadas.
+
+P_Grill/src/seguimiento/components/SeguimientoDetalles.tsx
+Muestra empresa, frecuencia, tipos de alimentacion, cantidad y observaciones.
+No muestra nombre de contacto, correo ni telefono.
+
+P_Grill/src/seguimiento/components/SeguimientoAcciones.tsx
+Muestra la nota informativa y el enlace para volver al inicio.
+
+P_Grill/src/seguimiento/components/SeguimientoPie.tsx
+Contiene el pie de pagina con identidad visual del proyecto.
+
+La pagina publica fue adaptada a la referencia visual proporcionada y separada
+posteriormente en componentes para que cada archivo tenga una responsabilidad
+clara. El boton de actualizar consulta el servidor; no permite cambiar el
+estado de la solicitud.
+
+7. CAMBIOS DIRECTOS EN LA BASE DE DATOS
+
+- Se verifico el esquema existente antes de registrar el baseline 001.
+- Se registro el baseline 001 despues de confirmar que la estructura existente
+  coincidiera con el esquema esperado.
+- Se aplico la migracion 002_solicitud_tracking_links.sql a la base configurada.
+- El ultimo estado comprobado fue: versiones 001 y 002 aplicadas, sin
+  migraciones pendientes.
+- Se agregaron/verificaron restricciones CHECK para evitar nombres de usuario
+  y correos vacios o compuestos solo de espacios en administradores; se
+  conservaron las restricciones NOT NULL y UNIQUE existentes.
+- En las auditorias de datos no se expusieron hashes de contrasena.
+- No se agregaron tablas de datos personales para el seguimiento; los campos
+  publicos se consultan de solicitudes_contrato.
+
+8. VERIFICACION Y ESTADO ACTUAL
+
+- Las compilaciones de frontend y backend pasaron despues de los cambios de
+  seguimiento y de la reorganizacion de la pagina.
+- El lint del frontend paso despues de la reorganizacion.
+- Las pruebas existentes de seguridad y utilidades de migracion pasaron en las
+  verificaciones registradas.
+- Las pruebas de migracion comprobaron orden, checksums y rollback; no sustituyen
+  una prueba funcional completa del flujo de WhatsApp.
+- La migracion del seguimiento esta aplicada en la base configurada.
+- No se desplego el sistema en un dominio ni se configuro un proveedor de
+  produccion.
+- WhatsApp se integra mediante un enlace wa.me con texto precargado. No se
+  implemento envio automatico ni un boton interactivo de WhatsApp Business.
+- La configuracion final de variables PostgreSQL en un entorno de produccion
+  aislado quedo pendiente de una verificacion especifica; no se debe interpretar
+  el build como prueba de despliegue productivo.
+
+FIN DEL INFORME

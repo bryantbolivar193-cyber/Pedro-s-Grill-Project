@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/Raleway/Raleway-VariableFont_wght.ttf");
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/Open_Sans/OpenSans-VariableFont_wdth_wght.ttf");
+}
+
+@theme {
+  /* Primary colors */
+  --color-espresso: #302016;
+  --color-caramel: #A66D3F;
+  --color-hover: #C58B50;
+  --color-header: #19170D;  /* header */
+  --color-forest-Green: #354333; /* Fondo pricipal */
+
+
+  /* Secondary colors */
+  --color-cream: #F3E5D2;
+  --color-ivory: #FFFDF8;
+
+  --color-botones: #A66D3F;
+
+
+
+    /*
+    Header	                    Espresso
+    Fondo principal	            Ivory
+    Botones principales	        Caramel
+    Hover de botones	          Golden
+    Títulos	                    Charcoal
+    Secciones secundarias     	Cream
+    Texto sobre fondos oscuros	White
+    
+    */
+
+    --font-Raleway: "Raleway";
+    --font-open-Sans: "Open Sans";
+
+}
+
+body{
+  @apply font-open-Sans bg-forest-Green text-white
+}

@@ -1,0 +1,39 @@
+# Dependencies and build output
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/coverage/
+**/.vite/
+**/*.tsbuildinfo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+contraseña.txt
+**/contraseña.txt
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*.credentials
+
+**/backups/
+*.dump
+*.backup
+*.sql.gz
+*.backup.sql
+pedros_grill_*.sql
+*.partial
+
+# Temporary and editor files
+*.log
+*.tmp
+*.temp
+.DS_Store
+.idea/
+.vscode/

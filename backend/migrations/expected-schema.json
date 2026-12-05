@@ -1,0 +1,58 @@
+{
+  "relations": [
+    ["administradores", "r"],
+    ["administradores_id_seq", "S"],
+    ["solicitudes_contrato", "r"]
+  ],
+  "columns": [
+    ["administradores", 1, "id", "integer", "int4", null, "NO", "nextval('administradores_id_seq'::regclass)", 32, 0, null, "NO", null],
+    ["administradores", 2, "nombre", "character varying", "varchar", 100, "NO", null, null, null, null, "NO", null],
+    ["administradores", 3, "usuario", "character varying", "varchar", 50, "NO", null, null, null, null, "NO", null],
+    ["administradores", 4, "correo", "character varying", "varchar", 150, "NO", null, null, null, null, "NO", null],
+    ["administradores", 5, "password_hash", "text", "text", null, "NO", null, null, null, null, "NO", null],
+    ["administradores", 6, "activo", "boolean", "bool", null, "NO", "true", null, null, null, "NO", null],
+    ["administradores", 7, "fecha_creacion", "timestamp without time zone", "timestamp", null, "NO", "CURRENT_TIMESTAMP", null, null, 6, "NO", null],
+    ["administradores", 8, "fecha_actualizacion", "timestamp without time zone", "timestamp", null, "NO", "CURRENT_TIMESTAMP", null, null, 6, "NO", null],
+    ["solicitudes_contrato", 1, "id", "uuid", "uuid", null, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 2, "nombre_empresa", "character varying", "varchar", 150, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 3, "nombre_contacto", "character varying", "varchar", 150, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 4, "correo_empresa", "character varying", "varchar", 180, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 5, "telefono_contacto", "character varying", "varchar", 30, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 6, "cantidad_empleados", "integer", "int4", null, "NO", null, 32, 0, null, "NO", null],
+    ["solicitudes_contrato", 7, "tipo_alimentacion", "ARRAY", "_text", null, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 8, "frecuencia_servicio", "character varying", "varchar", 30, "NO", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 9, "observaciones", "text", "text", null, "YES", null, null, null, null, "NO", null],
+    ["solicitudes_contrato", 10, "estado", "character varying", "varchar", 30, "NO", "'pendiente'::character varying", null, null, null, "NO", null],
+    ["solicitudes_contrato", 11, "fecha_solicitud", "timestamp with time zone", "timestamptz", null, "NO", "now()", null, null, 6, "NO", null]
+  ],
+  "constraints": [
+    ["administradores", "administradores_correo_key", "UNIQUE", "UNIQUE (correo)", true, false, false],
+    ["administradores", "administradores_pkey", "PRIMARY KEY", "PRIMARY KEY (id)", true, false, false],
+    ["administradores", "administradores_usuario_key", "UNIQUE", "UNIQUE (usuario)", true, false, false],
+    ["administradores", "chk_administradores_correo_no_vacio", "CHECK", "CHECK (correo IS NOT NULL AND correo::text !~ '^[[:space:]]*$'::text)", true, false, false],
+    ["administradores", "chk_administradores_nombre_no_vacio", "CHECK", "CHECK (nombre IS NOT NULL AND nombre::text !~ '^[[:space:]]*$'::text)", true, false, false],
+    ["administradores", "chk_administradores_usuario_no_vacio", "CHECK", "CHECK (usuario IS NOT NULL AND usuario::text !~ '^[[:space:]]*$'::text)", true, false, false],
+    ["solicitudes_contrato", "chk_estado", "CHECK", "CHECK (estado::text = ANY (ARRAY['pendiente'::character varying, 'en_revision'::character varying, 'respondida'::character varying, 'aprobada'::character varying, 'rechazada'::character varying]::text[]))", true, false, false],
+    ["solicitudes_contrato", "chk_frecuencia", "CHECK", "CHECK (frecuencia_servicio::text = ANY (ARRAY['diario'::character varying, 'semanal'::character varying, 'mensual'::character varying, 'ocasional'::character varying]::text[]))", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_contrato_tipo_alimentacion_no_vacio", "CHECK", "CHECK (cardinality(tipo_alimentacion) > 0 AND array_ndims(tipo_alimentacion) = 1)", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_contrato_tipo_alimentacion_sin_duplicados", "CHECK", "CHECK (cardinality(array_positions(tipo_alimentacion, 'desayuno'::text)) <= 1 AND cardinality(array_positions(tipo_alimentacion, 'almuerzo'::text)) <= 1 AND cardinality(array_positions(tipo_alimentacion, 'cena'::text)) <= 1 AND cardinality(array_positions(tipo_alimentacion, 'refrigerios'::text)) <= 1 AND cardinality(array_positions(tipo_alimentacion, 'combinado'::text)) <= 1)", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_contrato_tipo_alimentacion_valores", "CHECK", "CHECK (array_position(tipo_alimentacion, NULL::text) IS NULL AND tipo_alimentacion <@ ARRAY['desayuno'::text, 'almuerzo'::text, 'cena'::text, 'refrigerios'::text, 'combinado'::text])", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_correo_empresa_longitud", "CHECK", "CHECK (correo_empresa IS NOT NULL AND char_length(regexp_replace(correo_empresa::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text)) >= 1 AND char_length(regexp_replace(correo_empresa::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text)) <= 180)", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_nombre_contacto_longitud", "CHECK", "CHECK (nombre_contacto IS NOT NULL AND char_length(regexp_replace(nombre_contacto::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text)) >= 2 AND char_length(regexp_replace(nombre_contacto::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text)) <= 100)", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_nombre_empresa_longitud", "CHECK", "CHECK (nombre_empresa IS NOT NULL AND char_length(regexp_replace(nombre_empresa::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text)) >= 2 AND char_length(regexp_replace(nombre_empresa::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text)) <= 120)", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_observaciones_longitud", "CHECK", "CHECK (observaciones IS NULL OR char_length(observaciones) <= 1000)", true, false, false],
+    ["solicitudes_contrato", "chk_solicitudes_telefono_contacto_formato", "CHECK", "CHECK (telefono_contacto IS NOT NULL AND char_length(telefono_contacto::text) <= 30 AND telefono_contacto::text !~ '^[[:space:]]*$'::text AND telefono_contacto::text !~ '^[[:space:]]'::text AND telefono_contacto::text !~ '[[:space:]]$'::text AND telefono_contacto::text ~ '^[+]?[0-9[:space:]\\().-]+$'::text AND char_length(regexp_replace(telefono_contacto::text, '[^0-9]'::text, ''::text, 'g'::text)) >= 7 AND char_length(regexp_replace(telefono_contacto::text, '[^0-9]'::text, ''::text, 'g'::text)) <= 15)", true, false, false],
+    ["solicitudes_contrato", "solicitudes_contrato_cantidad_empleados_check", "CHECK", "CHECK (cantidad_empleados > 0)", true, false, false],
+    ["solicitudes_contrato", "solicitudes_contrato_pkey", "PRIMARY KEY", "PRIMARY KEY (id)", true, false, false]
+  ],
+  "indexes": [
+    ["administradores", "administradores_correo_key", "CREATE UNIQUE INDEX administradores_correo_key ON public.administradores USING btree (correo)"],
+    ["administradores", "administradores_pkey", "CREATE UNIQUE INDEX administradores_pkey ON public.administradores USING btree (id)"],
+    ["administradores", "administradores_usuario_key", "CREATE UNIQUE INDEX administradores_usuario_key ON public.administradores USING btree (usuario)"],
+    ["solicitudes_contrato", "solicitudes_contrato_pkey", "CREATE UNIQUE INDEX solicitudes_contrato_pkey ON public.solicitudes_contrato USING btree (id)"]
+  ],
+  "sequences": [
+    ["administradores_id_seq", "integer", "1", "1", "2147483647", "1", "1", false, "administradores", "id"]
+  ],
+  "triggers": []
+}
